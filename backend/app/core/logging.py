@@ -3,9 +3,13 @@ import logging
 import logging.config
 import json
 from datetime import datetime
+import os
 
 def configure_logging():
     """Configure application logging"""
+    # Create logs directory
+    os.makedirs('logs', exist_ok=True)
+    
     logging_config = {
         "version": 1,
         "disable_existing_loggers": False,
@@ -27,7 +31,7 @@ def configure_logging():
                 "class": "logging.handlers.RotatingFileHandler",
                 "formatter": "detailed",
                 "filename": "logs/signal_cheak.log",
-                "maxBytes": 10485760,  # 10MB
+                "maxBytes": 10485760,
                 "backupCount": 10,
                 "level": "DEBUG",
             },

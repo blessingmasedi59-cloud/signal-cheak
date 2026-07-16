@@ -1,7 +1,6 @@
 """User model"""
 from sqlalchemy import Column, String, Boolean, DateTime, Integer, Text
 from sqlalchemy.sql import func
-from datetime import datetime
 from app.core.database import Base
 
 class User(Base):
@@ -18,7 +17,7 @@ class User(Base):
     # User details
     country = Column(String(100), nullable=True)
     preferred_currency = Column(String(3), default="USD", nullable=False)
-    investment_experience = Column(String(50), nullable=True)  # beginner, intermediate, advanced
+    investment_experience = Column(String(50), nullable=True)
     
     # Account status
     is_active = Column(Boolean, default=False, nullable=False)
@@ -26,7 +25,7 @@ class User(Base):
     is_2fa_enabled = Column(Boolean, default=False, nullable=False)
     two_fa_secret = Column(String(255), nullable=True)
     
-    # Authentication
+    # OAuth
     google_id = Column(String(255), nullable=True, unique=True)
     apple_id = Column(String(255), nullable=True, unique=True)
     
@@ -39,7 +38,7 @@ class User(Base):
     password_reset_token = Column(String(255), nullable=True)
     password_reset_expires_at = Column(DateTime, nullable=True)
     
-    # Notification preferences
+    # Notifications
     notifications_enabled = Column(Boolean, default=True, nullable=False)
     email_alerts = Column(Boolean, default=True, nullable=False)
     push_alerts = Column(Boolean, default=True, nullable=False)

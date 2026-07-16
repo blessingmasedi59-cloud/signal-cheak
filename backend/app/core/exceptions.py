@@ -18,6 +18,10 @@ class EmailAlreadyExists(SignalCheakException):
     def __init__(self):
         super().__init__("Email already registered", 409)
 
+class UsernameAlreadyExists(SignalCheakException):
+    def __init__(self):
+        super().__init__("Username already taken", 409)
+
 class InvalidCredentials(SignalCheakException):
     def __init__(self):
         super().__init__("Invalid email or password", 401)
@@ -53,6 +57,10 @@ class DeviceLimitExceeded(SignalCheakException):
 class PaymentFailed(SignalCheakException):
     def __init__(self, message: str = "Payment processing failed"):
         super().__init__(message, 402)
+
+class ResourceNotFound(SignalCheakException):
+    def __init__(self, resource: str = "Resource"):
+        super().__init__(f"{resource} not found", 404)
 
 def setup_exception_handlers(app: FastAPI):
     """Setup exception handlers for the FastAPI app"""
@@ -108,4 +116,3 @@ def setup_exception_handlers(app: FastAPI):
                 "status": "error"
             }
         )
-

@@ -22,26 +22,21 @@ class Trade(Base):
     id = Column(Integer, primary_key=True, index=True)
     portfolio_id = Column(Integer, ForeignKey("portfolios.id"), nullable=False, index=True)
     
-    # Trade details
     symbol = Column(String(20), nullable=False)
-    asset_type = Column(String(20), nullable=False)  # stock, crypto, forex, etf, commodity
+    asset_type = Column(String(20), nullable=False)
     trade_type = Column(Enum(TradeType), nullable=False)
     
-    # Trade pricing
     quantity = Column(Float, nullable=False)
     price = Column(Float, nullable=False)
     commission = Column(Float, default=0.0, nullable=False)
     total_value = Column(Float, nullable=False)
     
-    # Trade orders
     stop_loss = Column(Float, nullable=True)
     take_profit = Column(Float, nullable=True)
     
-    # Status
     status = Column(Enum(TradeStatus), default=TradeStatus.PENDING, nullable=False)
     executed_at = Column(DateTime(timezone=True), nullable=True)
     
-    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     
@@ -56,12 +51,10 @@ class TradeJournal(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     trade_id = Column(Integer, ForeignKey("trades.id"), nullable=True)
     
-    # Journal entry
     title = Column(String(255), nullable=False)
     entry = Column(Text, nullable=False)
-    rating = Column(Integer, nullable=True)  # 1-5 stars
+    rating = Column(Integer, nullable=True)
     
-    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     

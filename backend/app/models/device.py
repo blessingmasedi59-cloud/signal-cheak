@@ -11,19 +11,16 @@ class DeviceSession(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     subscription_id = Column(Integer, ForeignKey("subscriptions.id"), nullable=False)
     
-    # Device info
     device_id = Column(String(255), unique=True, nullable=False)
     device_name = Column(String(255), nullable=False)
-    device_type = Column(String(50), nullable=False)  # mobile, web, tablet
-    os = Column(String(50), nullable=False)  # iOS, Android, Windows, etc.
+    device_type = Column(String(50), nullable=False)
+    os = Column(String(50), nullable=False)
     app_version = Column(String(20), nullable=False)
     
-    # Session
     ip_address = Column(String(45), nullable=False)
     user_agent = Column(String(500), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
     
-    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     last_active_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     

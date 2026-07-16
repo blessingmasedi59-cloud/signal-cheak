@@ -2,7 +2,6 @@
 from sqlalchemy import Column, String, Integer, Boolean, DateTime, Float, ForeignKey, Enum
 from sqlalchemy.sql import func
 from enum import Enum as PyEnum
-from datetime import datetime
 from app.core.database import Base
 
 class PlanType(str, PyEnum):
@@ -20,11 +19,9 @@ class SubscriptionPlan(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False)
     plan_type = Column(Enum(PlanType), nullable=False, unique=True, index=True)
-    
-    # Pricing
-    price = Column(Float, nullable=False)  # USD
+    price = Column(Float, nullable=False)
     currency = Column(String(3), default="USD", nullable=False)
-    billing_period_days = Column(Integer, nullable=False)  # 30, 90, 365
+    billing_period_days = Column(Integer, nullable=False)
     
     # Features
     max_watchlists = Column(Integer, default=5, nullable=False)
@@ -35,10 +32,8 @@ class SubscriptionPlan(Base):
     paper_trading = Column(Boolean, default=False, nullable=False)
     priority_support = Column(Boolean, default=False, nullable=False)
     
-    # Status
     is_active = Column(Boolean, default=True, nullable=False)
     
-    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     
@@ -53,21 +48,17 @@ class Subscription(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     plan_id = Column(Integer, ForeignKey("subscription_plans.id"), nullable=False)
     
-    # License information
     license_key = Column(String(50), unique=True, index=True, nullable=False)
     license_key_activated = Column(Boolean, default=False, nullable=False)
     
-    # Subscription dates
     started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     renew_at = Column(DateTime(timezone=True), nullable=True)
     cancelled_at = Column(DateTime(timezone=True), nullable=True)
     
-    # Status
     is_active = Column(Boolean, default=True, nullable=False)
     auto_renew = Column(Boolean, default=True, nullable=False)
     
-    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     

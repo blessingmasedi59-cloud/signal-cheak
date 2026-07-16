@@ -14,7 +14,6 @@ class Watchlist(Base):
     description = Column(Text, nullable=True)
     is_default = Column(Integer, default=0, nullable=False)
     
-    # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     
@@ -29,11 +28,10 @@ class WatchlistItem(Base):
     watchlist_id = Column(Integer, ForeignKey("watchlists.id"), nullable=False, index=True)
     
     symbol = Column(String(20), nullable=False)
-    asset_type = Column(String(20), nullable=False)  # stock, crypto, forex, etf, commodity
+    asset_type = Column(String(20), nullable=False)
     name = Column(String(255), nullable=False)
     notes = Column(Text, nullable=True)
     
-    # Timestamps
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     
     def __repr__(self):

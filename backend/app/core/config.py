@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     DATABASE_ECHO: bool = False
     
     # JWT
-    JWT_SECRET_KEY: str
+    JWT_SECRET_KEY: str = "change-this-secret-key"
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRATION_HOURS: int = 24
     JWT_REFRESH_EXPIRATION_DAYS: int = 7
@@ -30,10 +30,10 @@ class Settings(BaseSettings):
     ALLOWED_HOSTS: List[str] = ["localhost", "127.0.0.1"]
     
     # Email
-    SMTP_HOST: str
+    SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 587
-    SMTP_USER: str
-    SMTP_PASSWORD: str
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
     SMTP_FROM_EMAIL: str = "noreply@signalcheak.com"
     
     # OAuth
@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     
     # AI/LLM
     OPENAI_API_KEY: str = ""
-    OPENAI_MODEL: str = "gpt-4"
+    OPENAI_MODEL: str = "gpt-4-turbo-preview"
     
     # Market Data APIs
     ALPHAVANTAGE_API_KEY: str = ""
@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     COINGECKO_API_KEY: str = ""
     NEWS_API_KEY: str = ""
     ALPACA_API_KEY: str = ""
+    FINHUB_API_KEY: str = ""
     
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -79,10 +80,16 @@ class Settings(BaseSettings):
     # File Upload
     MAX_UPLOAD_SIZE: int = 10485760  # 10MB
     ALLOWED_FILE_TYPES: List[str] = ["jpg", "png", "gif"]
+    UPLOAD_DIR: str = "./uploads"
     
     # License
     LICENSE_KEY_SECRET: str = ""
     MAX_DEVICES_PER_LICENSE: int = 5
+    
+    # Features
+    ENABLE_AI_FEATURES: bool = True
+    ENABLE_PAPER_TRADING: bool = True
+    ENABLE_REAL_TRADING: bool = False
     
     class Config:
         env_file = ".env"
