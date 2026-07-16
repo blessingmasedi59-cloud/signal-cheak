@@ -1,3 +1,4 @@
-"""API v1 package"""
-from app.api.v1.router import api_router
-__all__ = ["api_router"]
+"""V1 API routes"""
+from fastapi import APIRouter
+
+router = APIRouter(prefix="/api/v1")

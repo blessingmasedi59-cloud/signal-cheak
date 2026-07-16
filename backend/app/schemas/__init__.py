@@ -1,182 +1,181 @@
-"""Pydantic schemas for API requests and responses"""
+"""Pydantic schemas for request/response validation"""
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
+from app.models.signal import SignalType, SignalStatus
+from app.models.alert import AlertType
 
-# Auth Schemas
-class RegisterRequest(BaseModel):
+# User Schemas
+class UserRegisterRequest(BaseModel):
     """User registration request"""
     email: EmailStr
     username: str = Field(..., min_length=3, max_length=100)
-    full_name: str = Field(..., min_length=2, max_length=255)
     password: str = Field(..., min_length=8)
-    country: Optional[str] = None
-    investment_experience: Optional[str] = None
+    full_name: Optional[str] = None
 
-class LoginRequest(BaseModel):
+class UserLoginRequest(BaseModel):
     """User login request"""
     email: EmailStr
     password: str
-    device_id: Optional[str] = None
 
 class TokenResponse(BaseModel):
     """Token response"""
     access_token: str
     refresh_token: str
     token_type: str = "bearer"
-    expires_in: int
 
-class RefreshTokenRequest(BaseModel):
-    """Refresh token request"""
-    refresh_token: str
-
-# User Schemas
 class UserResponse(BaseModel):
     """User response"""
     id: int
     email: str
     username: str
-    full_name: str
-    profile_picture: Optional[str]
-    country: Optional[str]
-    preferred_currency: str
-    investment_experience: Optional[str]
-    is_verified: bool
-    is_2fa_enabled: bool
-    created_at: datetime
-    
-    class Config:
-        from_attributes = True
-
-class UpdateUserRequest(BaseModel):
-    """Update user request"""
-    full_name: Optional[str] = None
-    country: Optional[str] = None
-    preferred_currency: Optional[str] = None
-    investment_experience: Optional[str] = None
-    email_alerts: Optional[bool] = None
-    push_alerts: Optional[bool] = None
-
-# Subscription Schemas
-class SubscriptionPlanResponse(BaseModel):
-    """Subscription plan response"""
-    id: int
-    name: str
-    plan_type: str
-    price: float
-    currency: str
-    billing_period_days: int
-    max_watchlists: int
-    max_alerts: int
-    max_devices: int
-    advanced_indicators: bool
-    paper_trading: bool
-    priority_support: bool
-    
-    class Config:
-        from_attributes = True
-
-class SubscriptionResponse(BaseModel):
-    """Subscription response"""
-    id: int
-    license_key: str
-    license_key_activated: bool
-    started_at: datetime
-    expires_at: datetime
+    full_name: Optional[str]
     is_active: bool
-    plan: SubscriptionPlanResponse
+    is_verified: bool
+    bio: Optional[str]
+    profile_image: Optional[str]
+    created_at: datetime
+    updated_at: datetime
     
     class Config:
         from_attributes = True
 
-# Payment Schemas
-class InitiatePaymentRequest(BaseModel):
-    """Initiate payment request"""
-    plan_id: int
-    payment_provider: str  # stripe, paypal, apple_pay, google_pay
-    coupon_code: Optional[str] = None
+class UserUpdateRequest(BaseModel):
+    """User update request"""
+    full_name: Optional[str] = None
+    bio: Optional[str] = None
+    profile_image: Optional[str] = None
 
-class PaymentResponse(BaseModel):
-    """Payment response"""
+# Signal Schemas
+class SignalCreateRequest(BaseModel):
+    """Signal creation request"""
+    symbol: str = Field(..., min_length=1, max_length=50)
+    signal_type: SignalType
+    entry_price: float = Field(..., gt=0)
+    exit_price: Optional[float] = None
+    stop_loss: Optional[float] = None
+    take_profit: Optional[float] = None
+    description: Optional[str] = None
+
+class SignalUpdateRequest(BaseModel):
+    """Signal update request"""
+    exit_price: Optional[float] = None
+    stop_loss: Optional[float] = None
+    take_profit: Optional[float] = None
+    status: Optional[SignalStatus] = None
+    description: Optional[str] = None
+
+class SignalResponse(BaseModel):
+    """Signal response"""
     id: int
-    amount: float
-    currency: str
-    status: str
-    provider: str
+    user_id: int
+    symbol: str
+    signal_type: SignalType
+    status: SignalStatus
+    entry_price: float
+    exit_price: Optional[float]
+    stop_loss: Optional[float]
+    take_profit: Optional[float]
+    confidence_score: float
+    description: Optional[str]
+    analysis: Optional[str]
+    is_active: bool
     created_at: datetime
+    updated_at: datetime
+    expires_at: Optional[datetime]
     
     class Config:
         from_attributes = True
 
 # Portfolio Schemas
+class PortfolioCreateRequest(BaseModel):
+    """Portfolio creation request"""
+    name: str = Field(..., min_length=1, max_length=255)
+    description: Optional[str] = None
+    initial_balance: float = Field(..., gt=0)
+
+class PortfolioUpdateRequest(BaseModel):
+    """Portfolio update request"""
+    name: Optional[str] = None
+    description: Optional[str] = None
+    current_balance: Optional[float] = None
+
 class PortfolioResponse(BaseModel):
     """Portfolio response"""
     id: int
-    total_value: float
-    total_invested: float
-    total_gains: float
-    total_gains_percentage: float
-    
-    class Config:
-        from_attributes = True
-
-class HoldingResponse(BaseModel):
-    """Holding response"""
-    id: int
-    symbol: str
-    asset_type: str
-    name: str
-    quantity: float
-    current_price: float
-    current_value: float
-    gains: float
-    gains_percentage: float
-    
-    class Config:
-        from_attributes = True
-
-# Watchlist Schemas
-class WatchlistResponse(BaseModel):
-    """Watchlist response"""
-    id: int
+    user_id: int
     name: str
     description: Optional[str]
-    is_default: bool
+    initial_balance: float
+    current_balance: float
+    total_return: float
+    return_percentage: float
+    created_at: datetime
+    updated_at: datetime
     
     class Config:
         from_attributes = True
 
-class CreateWatchlistRequest(BaseModel):
-    """Create watchlist request"""
-    name: str = Field(..., min_length=1, max_length=255)
-    description: Optional[str] = None
-
-class AddWatchlistItemRequest(BaseModel):
-    """Add watchlist item request"""
-    symbol: str = Field(..., min_length=1, max_length=20)
-    asset_type: str  # stock, crypto, forex, etf, commodity
-    name: str
-    notes: Optional[str] = None
+# Position Schemas
+class PositionResponse(BaseModel):
+    """Position response"""
+    id: int
+    portfolio_id: int
+    symbol: str
+    quantity: float
+    entry_price: float
+    current_price: float
+    current_value: float
+    unrealized_gain: float
+    unrealized_gain_percentage: float
+    is_open: bool
+    opened_at: datetime
+    closed_at: Optional[datetime]
+    
+    class Config:
+        from_attributes = True
 
 # Alert Schemas
-class CreateAlertRequest(BaseModel):
-    """Create alert request"""
-    symbol: str
-    asset_type: str
-    alert_type: str  # price_above, price_below, etc
-    trigger_value: float
-    notify_email: bool = True
-    notify_push: bool = True
+class AlertCreateRequest(BaseModel):
+    """Alert creation request"""
+    symbol: str = Field(..., min_length=1, max_length=50)
+    alert_type: AlertType
+    title: str = Field(..., min_length=1, max_length=255)
+    message: Optional[str] = None
+    threshold: Optional[float] = None
 
 class AlertResponse(BaseModel):
     """Alert response"""
     id: int
+    user_id: int
     symbol: str
-    asset_type: str
-    alert_type: str
-    trigger_value: float
-    is_active: bool
-    triggered: bool
+    alert_type: AlertType
+    title: str
+    message: Optional[str]
+    threshold: Optional[float]
+    current_value: Optional[float]
+    is_triggered: bool
+    is_read: bool
+    created_at: datetime
+    triggered_at: Optional[datetime]
     
     class Config:
         from_attributes = True
+
+# Analysis Schemas
+class SignalAnalysisRequest(BaseModel):
+    """Signal analysis request"""
+    symbol: str = Field(..., min_length=1, max_length=50)
+    timeframe: str = Field(default="daily")
+    lookback_days: int = Field(default=30, ge=1, le=365)
+
+class SignalAnalysisResponse(BaseModel):
+    """Signal analysis response"""
+    symbol: str
+    signal_type: SignalType
+    confidence_score: float
+    analysis: str
+    entry_price: Optional[float]
+    stop_loss: Optional[float]
+    take_profit: Optional[float]
+    recommendation: str
