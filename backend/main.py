@@ -1,4 +1,4 @@
-"""Signal Cheak FastAPI Application Entry Point"""
+"""Main FastAPI application entry point"""
 import os
 from contextlib import asynccontextmanager
 
@@ -11,30 +11,35 @@ from app.core.config import settings
 from app.core.exceptions import setup_exception_handlers
 from app.api.v1.router import api_router
 from app.core.logging import configure_logging
-from app.core.database import init_db
+from app.core.database import init_db, close_db
 
 # Configure logging
 configure_logging()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Handle startup and shutdown events"""
+    """
+    Handle startup and shutdown events
+    """
     # Startup
-    print("\n" + "="*50)
-    print("Signal Cheak - AI Trading Platform")
+    print("\n" + "="*60)
+    print("🚀 Signal Cheak - AI Trading Platform")
     print(f"Environment: {settings.ENVIRONMENT}")
     print(f"Debug Mode: {settings.DEBUG}")
-    print("="*50 + "\n")
+    print(f"Server: {settings.SERVER_HOST}:{settings.SERVER_PORT}")
+    print("="*60 + "\n")
     
     # Initialize database
     await init_db()
+    print("✓ Database initialized")
     
     yield
     
     # Shutdown
-    print("\nSignal Cheak API shutting down...")
+    print("\n🛑 Signal Cheak API shutting down...")
+    await close_db()
 
-# Create FastAPI app
+# Create FastAPI application
 app = FastAPI(
     title="Signal Cheak API",
     description="AI-powered investing and trading platform",
@@ -65,6 +70,7 @@ app.add_middleware(
 # Include API routes
 app.include_router(api_router, prefix="/api/v1")
 
+# Health check endpoint
 @app.get("/health", tags=["Health"])
 async def health_check():
     """Health check endpoint"""
@@ -74,13 +80,16 @@ async def health_check():
         "version": "1.0.0"
     }
 
+# Root endpoint
 @app.get("/", tags=["Root"])
 async def root():
     """Root endpoint"""
     return {
         "message": "Welcome to Signal Cheak API",
         "docs": "/docs",
-        "version": "1.0.0"
+        "redoc": "/redoc",
+        "version": "1.0.0",
+        "tagline": "Trade Smarter. Invest Better."
     }
 
 if __name__ == "__main__":
