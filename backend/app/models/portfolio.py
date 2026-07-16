@@ -1,58 +1,27 @@
-"""Portfolio and holdings models"""
-from sqlalchemy import Column, String, Integer, Float, DateTime, ForeignKey, Enum
-from sqlalchemy.sql import func
-from enum import Enum as PyEnum
+"""Portfolio database model"""
+from sqlalchemy import Column, Integer, Float, DateTime, ForeignKey, String
+from sqlalchemy.orm import relationship
+from datetime import datetime
 from app.core.database import Base
 
-class AssetType(str, PyEnum):
-    """Asset types"""
-    STOCK = "stock"
-    CRYPTO = "crypto"
-    ETF = "etf"
-    FOREX = "forex"
-    COMMODITY = "commodity"
-
 class Portfolio(Base):
-    """User portfolio"""
+    """Portfolio model"""
     __tablename__ = "portfolios"
     
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False, index=True)
-    
-    total_value = Column(Float, default=0.0, nullable=False)
-    total_invested = Column(Float, default=0.0, nullable=False)
-    total_gains = Column(Float, default=0.0, nullable=False)
-    total_gains_percentage = Column(Float, default=0.0, nullable=False)
-    
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
-    
-    def __repr__(self):
-        return f"<Portfolio user_id={self.user_id}>"
-
-class Holding(Base):
-    """Portfolio holding"""
-    __tablename__ = "holdings"
-    
-    id = Column(Integer, primary_key=True, index=True)
-    portfolio_id = Column(Integer, ForeignKey("portfolios.id"), nullable=False, index=True)
-    
-    symbol = Column(String(20), nullable=False)
-    asset_type = Column(Enum(AssetType), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     name = Column(String(255), nullable=False)
+    description = Column(String(512), nullable=True)
+    initial_balance = Column(Float, nullable=False)
+    current_balance = Column(Float, nullable=False)
+    total_return = Column(Float, default=0.0)
+    return_percentage = Column(Float, default=0.0)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
-    quantity = Column(Float, nullable=False)
-    average_price = Column(Float, nullable=False)
-    current_price = Column(Float, nullable=False)
-    
-    total_invested = Column(Float, nullable=False)
-    current_value = Column(Float, nullable=False)
-    gains = Column(Float, nullable=False)
-    gains_percentage = Column(Float, nullable=False)
-    
-    purchased_at = Column(DateTime(timezone=True), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Relationships
+    user = relationship("User", back_populates="portfolios")
+    positions = relationship("Position", back_populates="portfolio", cascade="all, delete-orphan")
     
     def __repr__(self):
-        return f"<Holding {self.symbol}>"
+        return f"<Portfolio(id={self.id}, user_id={self.user_id}, name={self.name})>"

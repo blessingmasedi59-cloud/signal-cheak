@@ -1,26 +1,20 @@
-"""Database models"""
+"""Models module initialization"""
 from app.models.user import User
-from app.models.subscription import Subscription, SubscriptionPlan
-from app.models.portfolio import Portfolio, Holding
-from app.models.watchlist import Watchlist, WatchlistItem
-from app.models.trade import Trade, TradeJournal
-from app.models.alert import PriceAlert
-from app.models.payment import Payment, Invoice, Coupon
-from app.models.device import DeviceSession
+from app.models.signal import Signal, SignalType, SignalStatus
+from app.models.portfolio import Portfolio
+from app.models.position import Position
+from app.models.alert import Alert, AlertType
+from app.models.notification import Notification, NotificationType
 
 __all__ = [
     "User",
-    "Subscription",
-    "SubscriptionPlan",
+    "Signal",
+    "SignalType",
+    "SignalStatus",
     "Portfolio",
-    "Holding",
-    "Watchlist",
-    "WatchlistItem",
-    "Trade",
-    "TradeJournal",
-    "PriceAlert",
-    "Payment",
-    "Invoice",
-    "Coupon",
-    "DeviceSession",
+    "Position",
+    "Alert",
+    "AlertType",
+    "Notification",
+    "NotificationType",
 ]
