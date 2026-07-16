@@ -12,6 +12,12 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - signal_network
 
@@ -20,21 +26,31 @@ services:
     container_name: signal_cheak_redis
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - signal_network
 
   backend:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: signal_cheak_api
     environment:
       DATABASE_URL: postgresql://user:password@db:5432/signal_cheak
       REDIS_URL: redis://redis:6379/0
-      SECRET_KEY: your-secret-key-here
+      SECRET_KEY: your-secret-key-change-in-production
+      ENVIRONMENT: development
     ports:
       - "8000:8000"
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - .:/app
     networks:
